@@ -2,49 +2,49 @@ namespace BankAccountLibrary;
 
 public class BankAccount
 {
-    private static int lastNumber = 1000;
-    private int accountNumber;
-    private double balance;
-    private AccountType type;
+    private static int _lastNumber = 1000;
+    private int _accountNumber;
+    private double _balance;
+    private AccountType _type;
 
     // Генерация уникального номера
     private static int GenerateNumber()
     {
-        lastNumber++;
-        return lastNumber;
+        _lastNumber++;
+        return _lastNumber;
     }
 
     // Конструктор
     internal BankAccount()
     {
-        accountNumber = GenerateNumber();
-        balance = 0;
-        type = AccountType.Текущий;
+        _accountNumber = GenerateNumber();
+        _balance = 0;
+        _type = AccountType.Текущий;
     }
 
     internal BankAccount(double balance, AccountType type)
     {
-        accountNumber = GenerateNumber();
+        _accountNumber = GenerateNumber();
         if (balance >= 0)
-            this.balance = balance;
+            this._balance = balance;
         else
-            this.balance = 0;
-        this.type = type;
+            this._balance = 0;
+        this._type = type;
     }
     public int AccountNumber
     {
-        get { return accountNumber; }
+        get { return _accountNumber; }
     }
 
     public double Balance
     {
-        get { return balance; }
+        get { return _balance; }
     }
 
     public AccountType Type
     {
-        get { return type; }
-        set { type = value; }
+        get { return _type; }
+        set { _type = value; }
     }
 
     // Заполнение данных
@@ -52,17 +52,17 @@ public class BankAccount
     {
         if (sum >= 0)
         {
-            balance = sum;
-            type = accountType;
+            _balance = sum;
+            _type = accountType;
         }
     }
 
     // Чтение данных
     public void PrintInfo()
     {
-        Console.WriteLine($"Номер счета: {accountNumber}");
-        Console.WriteLine($"Баланс: {balance}");
-        Console.WriteLine($"Тип счета: {type}");
+        Console.WriteLine($"Номер счета: {_accountNumber}");
+        Console.WriteLine($"Баланс: {_balance}");
+        Console.WriteLine($"Тип счета: {_type}");
     }
 
     // Положить деньги
@@ -70,7 +70,7 @@ public class BankAccount
     {
         if (sum > 0)
         {
-            balance += sum;
+            _balance += sum;
             Console.WriteLine($"Пополнение на {sum} рублей выполнено.");
         }
         else
@@ -80,9 +80,9 @@ public class BankAccount
     // Снять деньги
     public void Withdraw(double sum)
     {
-        if (sum > 0 && sum <= balance)
+        if (sum > 0 && sum <= _balance)
         {
-            balance -= sum;
+            _balance -= sum;
             Console.WriteLine($"Снято {sum} рублей.");
         }
         else

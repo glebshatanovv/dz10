@@ -6,25 +6,25 @@ public class BankAccountFactory
 {
     
     
-        private Hashtable accounts = new Hashtable();
+        private Hashtable _accounts = new Hashtable();
 
         public int CreateAccount()
         {
             BankAccount account = new BankAccount();
-            accounts.Add(account.AccountNumber, account);
+            _accounts.Add(account.AccountNumber, account);
             return account.AccountNumber;
         }
 
         public int CreateAccount(double balance, AccountType type)
         {
             BankAccount account = new BankAccount(balance, type);
-            accounts.Add(account.AccountNumber, account);
+            _accounts.Add(account.AccountNumber, account);
             return account.AccountNumber;
         }
 
         public void CloseAccount(int accountNumber)
         {
-            accounts.Remove(accountNumber);
+            _accounts.Remove(accountNumber);
         }
     
 }
