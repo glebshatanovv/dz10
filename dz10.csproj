@@ -7,4 +7,10 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="BankAccountLibrary\BankAccountLibrary.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Remove="BankAccountLibrary/**/*.cs" />
+    </ItemGroup>
 </Project>
