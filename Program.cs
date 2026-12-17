@@ -1,128 +1,102 @@
 ﻿using System;
 using System.Collections;
-    
-enum AccountType
+
+class Building
 {
-    Текущий,
-    Сберегательный
-}
+    private static int lastNumber = 0;
 
-class BankAccountFactory
-{
-    private Hashtable accounts = new Hashtable();
+    private readonly int number;
+    private double height;
+    private int floors;
+    private int apartments;
+    private int entrances;
 
-    public int CreateAccount()
+    // Конструктор доступен только фабрике Creator.
+    internal Building()
     {
-        BankAccount account = new BankAccount();
-        accounts.Add(account.AccountNumber, account);
-        return account.AccountNumber;
+        number = ++lastNumber;
     }
 
-    public int CreateAccount(double balance, AccountType type)
+    public int GetNumber() => number;
+
+    public void SetData(double height, int floors, int apartments, int entrances)
     {
-        BankAccount account = new BankAccount(balance, type);
-        accounts.Add(account.AccountNumber, account);
-        return account.AccountNumber;
+        if (height <= 0 || floors <= 0 || apartments <= 0 || entrances <= 0)
+            throw new ArgumentOutOfRangeException(nameof(height), "Все значения должны быть больше нуля.");
+
+        this.height = height;
+        this.floors = floors;
+        this.apartments = apartments;
+        this.entrances = entrances;
     }
 
-    public void CloseAccount(int accountNumber)
-    {
-        accounts.Remove(accountNumber);
-    }
-}
-class BankAccount
-{
-    private static int lastNumber = 1000;
-    static void Main()
-    {
-        BankAccountFactory factory = new BankAccountFactory();
-        int accountNumber = factory.CreateAccount(5000, AccountType.Сберегательный);
-        factory.CloseAccount(accountNumber);
-      
-    }
-    private int accountNumber;
-    private double balance;
-    private AccountType type;
+    public double CalculateFloorHeight() => floors == 0 ? 0 : height / floors;
+    public double CalculateApartmentsPerEntrance() => entrances == 0 ? 0 : (double)apartments / entrances;
+    public double CalculateApartmentsPerFloor() => floors == 0 ? 0 : (double)apartments / floors;
 
-    // Генерация уникального номера
-    private static int GenerateNumber()
-    {
-        lastNumber++;
-        return lastNumber;
-    }
-
-    // Конструктор
-    internal BankAccount()
-    {
-        accountNumber = GenerateNumber();
-        balance = 0;
-        type = AccountType.Текущий;
-    }
-
-    internal BankAccount(double balance, AccountType type)
-    {
-        accountNumber = GenerateNumber();
-        if (balance >= 0)
-            this.balance = balance;
-        else
-            this.balance = 0;
-        this.type = type;
-    }
-    public int AccountNumber
-    {
-        get { return accountNumber; }
-    }
-
-    public double Balance
-    {
-        get { return balance; }
-    }
-
-    public AccountType Type
-    {
-        get { return type; }
-        set { type = value; }
-    }
-
-    // Заполнение данных
-    public void SetData(double sum, AccountType accountType)
-    {
-        if (sum >= 0)
-        {
-            balance = sum;
-            type = accountType;
-        }
-    }
-
-    // Чтение данных
     public void PrintInfo()
     {
-        Console.WriteLine($"Номер счета: {accountNumber}");
-        Console.WriteLine($"Баланс: {balance}");
-        Console.WriteLine($"Тип счета: {type}");
+        Console.WriteLine($"Здание №{number}: высота {height} м, этажей {floors}, квартир {apartments}, подъездов {entrances}");
+        Console.WriteLine($"Высота этажа: {CalculateFloorHeight():F2} м");
+        Console.WriteLine($"Квартир на подъезд: {CalculateApartmentsPerEntrance():F2}");
+        Console.WriteLine($"Квартир на этаж: {CalculateApartmentsPerFloor():F2}");
+    }
+}
+
+static class Creator
+{
+    private static readonly Hashtable buildings = new Hashtable();
+
+    static Creator() { }
+
+    // Перегруженный фабричный метод: создает пустое здание.
+    public static int CreateBuild()
+    {
+        Building building = new Building();
+        buildings.Add(building.GetNumber(), building);
+        return building.GetNumber();
     }
 
-    // Положить деньги
-    public void Deposit(double sum)
+    // Перегруженный фабричный метод: создает и сразу заполняет здание.
+    public static int CreateBuild(double height, int floors, int apartments, int entrances)
     {
-        if (sum > 0)
-        {
-            balance += sum;
-            Console.WriteLine($"Пополнение на {sum} рублей выполнено.");
-        }
-        else
-            Console.WriteLine("Некорректная сумма.");
+        Building building = new Building();
+        building.SetData(height, floors, apartments, entrances);
+        buildings.Add(building.GetNumber(), building);
+        return building.GetNumber();
     }
 
-    // Снять деньги
-    public void Withdraw(double sum)
+    public static Building GetBuild(int number)
     {
-        if (sum > 0 && sum <= balance)
-        {
-            balance -= sum;
-            Console.WriteLine($"Снято {sum} рублей.");
-        }
-        else
-            Console.WriteLine("Недостаточно средств или некорректная сумма.");
+        return buildings[number] as Building;
+    }
+
+    public static bool DeleteBuild(int number)
+    {
+        if (!buildings.ContainsKey(number))
+            return false;
+
+        buildings.Remove(number);
+        return true;
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        
+
+        int firstNumber = Creator.CreateBuild(30, 10, 100, 4);
+        int secondNumber = Creator.CreateBuild(45, 15, 180, 6);
+
+        Console.WriteLine("\nСозданные здания:");
+        Creator.GetBuild(firstNumber)?.PrintInfo();
+        Creator.GetBuild(secondNumber)?.PrintInfo();
+
+        Console.WriteLine($"\nУдаление здания №{firstNumber}: " +
+                          (Creator.DeleteBuild(firstNumber) ? "выполнено" : "здание не найдено"));
+        Console.WriteLine($"Здание №{firstNumber} после удаления: " +
+                          (Creator.GetBuild(firstNumber) == null ? "отсутствует" : "найдено"));
     }
 }
