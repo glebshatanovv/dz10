@@ -1,5 +1,10 @@
 namespace BankAccountLibrary;
 
+public enum AccountType
+{
+    Текущий,
+    Сберегательный
+}
 public class BankAccount
 {
     private static int _lastNumber = 1000;

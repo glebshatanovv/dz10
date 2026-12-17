@@ -1,6 +1,11 @@
 ﻿using System.Collections;
 using System;
 
+public enum AccountType
+{
+    Текущий,
+    Сберегательный
+}
 class Building
 {
     // Статическое поле — хранит последний номер здания
